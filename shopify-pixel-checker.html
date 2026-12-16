@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopify Pixel Checker: How to Check Which Pixels a Store Runs — ShopPulse</title>
+    <meta name="description" content="Check which ad pixels a Shopify store is running — Meta, TikTok, GA4, GTM and more — with their public IDs. Manual method plus a free 1-click Chrome extension." />
+    <link rel="icon" type="image/png" href="./assets/icon128.png" />
+    <link rel="canonical" href="https://ferrazmichel.github.io/shoppulse-docs/shopify-pixel-checker.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ShopPulse" />
+    <meta property="og:title" content="Shopify Pixel Checker: How to Check Which Pixels a Store Runs — ShopPulse" />
+    <meta property="og:description" content="Check which ad pixels a Shopify store is running — Meta, TikTok, GA4, GTM and more — with their public IDs. Manual method plus a free 1-click Chrome extension." />
+    <meta property="og:url" content="https://ferrazmichel.github.io/shoppulse-docs/shopify-pixel-checker.html" />
+    <meta property="og:image" content="https://ferrazmichel.github.io/shoppulse-docs/assets/screenshot-2-pixels-apps.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Shopify Pixel Checker: How to Check Which Pixels a Store Runs — ShopPulse" />
+    <meta name="twitter:description" content="Check which ad pixels a Shopify store is running — Meta, TikTok, GA4, GTM and more — with their public IDs. Manual method plus a free 1-click Chrome extension." />
+    <meta name="twitter:image" content="https://ferrazmichel.github.io/shoppulse-docs/assets/screenshot-2-pixels-apps.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I see a Shopify store's Facebook pixel ID?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The Meta pixel ID is public: it appears in the storefront code wherever the pixel is initialized. You can find it by searching the page source for fbq('init', ...) or by running a free ShopPulse audit, which lists the ID alongside 11 other recognized platforms."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does checking pixels require access to the store's admin?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Pixels load in every visitor's browser, so their presence and public IDs are visible from the public storefront. ShopPulse reads only that public code on the tab you click and never asks for Shopify credentials."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why might a pixel not show up in a check?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Consent banners can delay tags until a visitor accepts cookies, some tags fire only at checkout, and server-side tracking (such as Meta's Conversions API) never appears in the browser. A pixel check shows the client-side setup, which is the part competitors and auditors can legitimately observe."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is ShopPulse free for pixel checks?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Pixel and app audits are unlimited in the free version with no account required. Pro (US$15/month or US$120/year) adds unlimited catalog CSV/JSON exports and Markdown teardown briefs."
+      }
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ShopPulse",
+      "item": "https://ferrazmichel.github.io/shoppulse-docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Shopify Pixel Checker",
+      "item": "https://ferrazmichel.github.io/shoppulse-docs/shopify-pixel-checker.html"
+    }
+  ]
+}
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1120;
+        --bg-elevated: #0f172a;
+        --card: #1e293b;
+        --card-soft: #162033;
+        --border: #334155;
+        --text: #f8fafc;
+        --text-soft: #cbd5e1;
+        --muted: #94a3b8;
+        --accent: #10b981;
+        --accent-bright: #34d399;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      a { color: var(--accent-bright); }
+      .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+      /* Top Navigation */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(11, 17, 32, 0.9);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 1.05rem;
+      }
+      .brand img { width: 28px; height: 28px; border-radius: 6px; }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        color: var(--text-soft);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 500;
+      }
+      .nav-links a:hover { color: var(--accent-bright); }
+      .nav-cta {
+        background: var(--accent);
+        color: #022c22 !important;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-weight: 700 !important;
+      }
+      .nav-cta:hover { background: var(--accent-bright); }
+
+      /* Hero */
+      .hero { padding: 56px 0 40px; }
+      .badge {
+        display: inline-block;
+        background: #064e3b;
+        color: #6ee7b7;
+        padding: 5px 13px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4vw, 2.75rem);
+        margin: 16px 0 12px;
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+      }
+      p.lead {
+        color: var(--text-soft);
+        font-size: 1.12rem;
+        max-width: 720px;
+        margin: 0 0 24px;
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .cta-btn {
+        display: inline-block;
+        background: var(--accent);
+        color: #022c22;
+        font-weight: 700;
+        padding: 12px 22px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 0.98rem;
+      }
+      .cta-btn:hover { background: var(--accent-bright); }
+      .cta-secondary {
+        display: inline-block;
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--border);
+        font-weight: 600;
+        padding: 12px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 0.98rem;
+      }
+      .cta-secondary:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
+      .trust-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .pill {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        color: var(--text-soft);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+      }
+
+      /* Sections */
+      section { padding: 34px 0; }
+      h2.section-title {
+        font-size: 1.55rem;
+        margin: 0 0 8px;
+        letter-spacing: -0.01em;
+      }
+      p.section-sub {
+        color: var(--muted);
+        margin: 0 0 22px;
+        max-width: 700px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 16px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .card h3 {
+        font-size: 1.05rem;
+        margin: 0 0 8px;
+        color: var(--accent-bright);
+      }
+      .card p, .card li { color: var(--text-soft); font-size: 0.94rem; }
+      ul { padding-left: 18px; margin: 10px 0 0; }
+
+      /* Screenshots */
+      .shot-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .shot-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-bottom: 1px solid var(--border);
+      }
+      .shot-meta { padding: 14px 16px; }
+      .shot-meta h3 {
+        margin: 0 0 4px;
+        font-size: 1rem;
+        color: var(--text);
+      }
+      .shot-meta p {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      /* Steps */
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: #064e3b;
+        color: #6ee7b7;
+        font-weight: 700;
+        font-size: 0.88rem;
+        margin-bottom: 10px;
+      }
+
+      /* Pricing */
+      .pricing-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .pricing-card.featured {
+        border-color: var(--accent);
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(30, 41, 59, 1));
+      }
+      .plan-badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #022c22;
+        background: var(--accent-bright);
+        padding: 2px 8px;
+        border-radius: 999px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      .price-tag {
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: var(--accent-bright);
+        margin: 8px 0 4px;
+      }
+      .sub-price { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+      .pricing-cta {
+        display: block;
+        text-align: center;
+        margin-top: 18px;
+        padding: 11px 16px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+      .pricing-cta.primary { background: var(--accent); color: #022c22; }
+      .pricing-cta.primary:hover { background: var(--accent-bright); }
+      .pricing-cta.muted { background: #334155; color: var(--text); }
+      .pricing-cta.muted:hover { background: #475569; }
+      .billing-note {
+        margin-top: 16px;
+        padding: 14px 16px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text-soft);
+        font-size: 0.9rem;
+      }
+
+      /* FAQ */
+      .faq-list {
+        display: grid;
+        gap: 12px;
+      }
+      .faq-item {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+      }
+      .faq-item h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+        color: var(--text);
+      }
+      .faq-item p {
+        margin: 0;
+        color: var(--text-soft);
+        font-size: 0.93rem;
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 40px;
+        padding: 28px 0 44px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .footer-grid {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      .disclaimer {
+        margin-top: 14px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      code {
+        background: #0f172a;
+        border: 1px solid var(--border);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.88em;
+      }
+      @media (max-width: 680px) {
+        .nav-links a:not(.nav-cta) { display: none; }
+      }
+    
+      article.guide { max-width: 820px; margin: 0 auto; padding: 44px 0 8px; }
+      article.guide h2 { font-size: 1.4rem; margin: 34px 0 10px; letter-spacing: -0.01em; }
+      article.guide h3 { font-size: 1.08rem; margin: 22px 0 6px; color: var(--accent-bright); }
+      article.guide p, article.guide li { color: var(--text-soft); }
+      article.guide ol, article.guide ul { padding-left: 22px; }
+      article.guide li { margin: 6px 0; }
+      code { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font-size: 0.88em; color: #6ee7b7; word-break: break-all; }
+      table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.93rem; }
+      th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; color: var(--text-soft); }
+      th { background: var(--bg-elevated); color: var(--text); }
+      .callout { background: var(--card-soft); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 20px; margin: 22px 0; }
+      .callout p { margin: 0; }
+      .guide-img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; margin: 10px 0 4px; }
+      .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 12px 0; }
+      .faq-item h3 { margin-top: 0; }
+      .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0 8px; }
+      .related a { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; text-decoration: none; color: var(--text); font-weight: 600; }
+      .related a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.9rem; margin-top: 4px; }
+      .related a:hover { border-color: var(--accent-bright); }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap nav">
+        <a class="brand" href="./">
+          <img src="./assets/icon128.png" alt="ShopPulse icon" />
+          <span>ShopPulse</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./shopify-pixel-checker.html">Pixel Checker</a>
+          <a href="./shopify-app-detector.html">App Detector</a>
+          <a href="./shopify-store-inspector.html">Store Inspector</a>
+          <a href="./#pricing">Pricing</a>
+          <a class="nav-cta" href="https://chromewebstore.google.com/detail/shoppulse-shopify-pixel-a/nbmgmembajfhfnebbedfddjdoeimknad" target="_blank" rel="noopener noreferrer">Install Free</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="guide">
+        <span class="badge">Guide • Pixels & Tracking</span>
+        <h1>How to check which pixels a Shopify store is running</h1>
+        <p class="lead">Meta, TikTok, GA4, GTM, Pinterest, Snapchat and more: here is how to find a store's ad and analytics pixels — and their public IDs — manually in the page source, what that method misses, and how to run the same check in one click.</p>
+        <div class="hero-actions">
+          <a class="cta-btn" href="https://chromewebstore.google.com/detail/shoppulse-shopify-pixel-a/nbmgmembajfhfnebbedfddjdoeimknad" target="_blank" rel="noopener noreferrer">Install Free on Chrome Web Store</a>
+          <a class="cta-secondary" href="./">See everything ShopPulse inspects</a>
+        </div>
+        <img class="guide-img" src="./assets/screenshot-2-pixels-apps.png" alt="ShopPulse Pixels and Apps audit listing Meta, TikTok and GA4 IDs detected on a Shopify store" loading="lazy" />
+
+        <h2>Why check a store's pixels?</h2>
+        <p>
+          The ad and analytics tags on a Shopify storefront tell you a lot about how a brand acquires
+          customers. A Meta pixel plus a TikTok pixel usually means paid social is a real channel; GA4
+          with Google Tag Manager suggests a more mature measurement setup; tools like Triple Whale,
+          Northbeam or Elevar point to serious spend on attribution. Checking pixels is a standard step
+          in competitor research, agency prospecting and QA — for example, verifying that a client's
+          store fires the right pixel ID after a theme change, instead of a leftover ID from a previous
+          agency.
+        </p>
+        <h2>The manual way: read the page source</h2>
+        <p>
+          Every pixel leaves fingerprints in the public HTML and JavaScript of the storefront. Open the
+          store, view the page source (<code>Ctrl/Cmd + U</code>) or open DevTools, and search for the
+          patterns below:
+        </p>
+        <table>
+          <tr><th>Platform</th><th>What to search for</th><th>Where the ID hides</th></tr>
+          <tr><td>Meta (Facebook) Pixel</td><td><code>fbq(</code> or <code>connect.facebook.net</code></td><td><code>fbq('init', '1234567890')</code></td></tr>
+          <tr><td>TikTok Pixel</td><td><code>ttq.load</code> or <code>analytics.tiktok.com</code></td><td>The code inside <code>ttq.load('...')</code></td></tr>
+          <tr><td>Google Analytics 4</td><td><code>gtag(</code> or <code>googletagmanager.com/gtag</code></td><td>Measurement ID like <code>G-XXXXXXXXXX</code></td></tr>
+          <tr><td>Google Tag Manager</td><td><code>googletagmanager.com/gtm.js</code></td><td>Container ID like <code>GTM-XXXXXXX</code></td></tr>
+          <tr><td>Pinterest Tag</td><td><code>pintrk</code> or <code>s.pinimg.com</code></td><td><code>pintrk('load', '...')</code></td></tr>
+          <tr><td>Snapchat Pixel</td><td><code>snaptr</code> or <code>sc-static.net</code></td><td><code>snaptr('init', '...')</code></td></tr>
+          <tr><td>Microsoft Clarity</td><td><code>clarity.ms</code></td><td>The project ID in the loader URL</td></tr>
+        </table>
+        <p>
+          This works, but it is slow and error-prone. Modern Shopify stores load many tags through
+          Shopify's own web pixels system and through app embeds, so the IDs are often buried in
+          minified scripts rather than sitting in plain sight. You also have to repeat the search for
+          every platform, on every store, and keep track of the IDs yourself.
+        </p>
+        <h2>What a source check can miss</h2>
+        <ul>
+          <li><strong>Consent-gated tags:</strong> if the store uses a cookie banner, some pixels only load after the visitor accepts — a quick source view may not show them firing.</li>
+          <li><strong>Server-side tracking:</strong> events sent through Meta's Conversions API or similar server integrations never appear in the browser at all. A pixel check shows the client-side setup, not the full measurement stack.</li>
+          <li><strong>Checkout-only tags:</strong> some tags are configured only for checkout or thank-you pages, which you cannot see from the homepage.</li>
+          <li><strong>Duplicate or stale IDs:</strong> stores sometimes carry two Meta pixels — one current, one abandoned. Noting <em>which</em> IDs exist matters as much as knowing a pixel is present.</li>
+        </ul>
+        <h2>The 1-click way with ShopPulse</h2>
+        <p>
+          <a href="./">ShopPulse</a> is a free Chrome extension that runs this audit for you. Open any
+          public Shopify storefront, click the toolbar icon, and it lists the pixels it finds together
+          with their public IDs — no DevTools, no searching minified code. It currently recognizes
+          12 ad and analytics platforms:
+        </p>
+        <ul>
+          <li>Meta, TikTok, Pinterest and Snapchat pixels</li>
+          <li>Google Analytics 4 and Google Tag Manager</li>
+          <li>Microsoft Clarity</li>
+          <li>Klaviyo, Postscript, Triple Whale, Northbeam and Elevar</li>
+        </ul>
+        <p>
+          Pixel and app audits are unlimited in the free version, with no account and no sign-up.
+          Everything runs locally in your browser on the tab you clicked — ShopPulse reads only
+          publicly visible storefront code and never asks for Shopify admin credentials. The same
+          audit also shows the store's <a href="./shopify-app-detector.html">installed apps</a>,
+          theme and <a href="./shopify-store-inspector.html">Shopify Plus signals</a>, so one click
+          covers the full teardown. If you need the results in a document, Pro
+          (US$15/month or US$120/year) generates a Markdown competitor brief from the audit.
+        </p>
+        <div class="callout">
+          <p><strong>Tip:</strong> when auditing a competitor, record the pixel IDs, not just the platform names. If the same Meta pixel ID shows up on two storefronts, they are very likely operated by the same business — useful when mapping a brand's portfolio of stores.</p>
+        </div>
+
+        <h2>Frequently asked questions</h2>
+<div class="faq-item"><h3>Can I see a Shopify store&#x27;s Facebook pixel ID?</h3><p>Yes. The Meta pixel ID is public: it appears in the storefront code wherever the pixel is initialized. You can find it by searching the page source for fbq('init', ...) or by running a free ShopPulse audit, which lists the ID alongside 11 other recognized platforms.</p></div><div class="faq-item"><h3>Does checking pixels require access to the store&#x27;s admin?</h3><p>No. Pixels load in every visitor's browser, so their presence and public IDs are visible from the public storefront. ShopPulse reads only that public code on the tab you click and never asks for Shopify credentials.</p></div><div class="faq-item"><h3>Why might a pixel not show up in a check?</h3><p>Consent banners can delay tags until a visitor accepts cookies, some tags fire only at checkout, and server-side tracking (such as Meta's Conversions API) never appears in the browser. A pixel check shows the client-side setup, which is the part competitors and auditors can legitimately observe.</p></div><div class="faq-item"><h3>Is ShopPulse free for pixel checks?</h3><p>Yes. Pixel and app audits are unlimited in the free version with no account required. Pro (US$15/month or US$120/year) adds unlimited catalog CSV/JSON exports and Markdown teardown briefs.</p></div>
+        <h2>Related guides</h2><div class="related"><a href="./shopify-app-detector.html">Shopify App Detector<span>See which apps power a storefront, from reviews to subscriptions.</span></a><a href="./shopify-store-inspector.html">Shopify Store Inspector<span>Theme, Plus signals, domain and catalog stats in one audit.</span></a><a href="./export-shopify-products-csv.html">Export Shopify Products to CSV<span>Pull a public catalog into CSV or JSON without admin access.</span></a></div>
+      </article>
+      <footer>
+        <div class="footer-grid">
+          <div>
+            <strong>ShopPulse</strong> &bull; Operated by Michel Ferraz<br />
+            Support: <a href="mailto:ferrazmichel@gmail.com">ferrazmichel@gmail.com</a> (24–48h response)
+          </div>
+          <div class="footer-links">
+            <a href="./">Home</a>
+            <a href="./shopify-pixel-checker.html">Pixel Checker</a>
+            <a href="./shopify-app-detector.html">App Detector</a>
+            <a href="./shopify-store-inspector.html">Store Inspector</a>
+            <a href="./export-shopify-products-csv.html">Export Products to CSV</a>
+            <a href="./terms.html">Terms of Service</a>
+            <a href="./privacy.html">Privacy Policy</a>
+            <a href="./refund.html">Refund &amp; Cancellation Policy</a>
+            <a href="https://chromewebstore.google.com/detail/shoppulse-shopify-pixel-a/nbmgmembajfhfnebbedfddjdoeimknad" target="_blank" rel="noopener noreferrer">Chrome Web Store</a>
+          </div>
+        </div>
+        <p class="disclaimer">
+          Disclaimer: ShopPulse is an independent browser utility and is not affiliated with, endorsed by, or sponsored by Shopify Inc. All third-party product names and trademarks remain the property of their respective owners.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
