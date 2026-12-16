@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Export a Shopify Store's Products to CSV Without Admin Access — ShopPulse</title>
+    <meta name="description" content="Export any Shopify store's public product catalog to CSV or JSON without admin access, using the public /products.json feed — manual steps, limits, and a 1-click exporter." />
+    <link rel="icon" type="image/png" href="./assets/icon128.png" />
+    <link rel="canonical" href="https://ferrazmichel.github.io/shoppulse-docs/export-shopify-products-csv.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ShopPulse" />
+    <meta property="og:title" content="Export a Shopify Store's Products to CSV Without Admin Access — ShopPulse" />
+    <meta property="og:description" content="Export any Shopify store's public product catalog to CSV or JSON without admin access, using the public /products.json feed — manual steps, limits, and a 1-click exporter." />
+    <meta property="og:url" content="https://ferrazmichel.github.io/shoppulse-docs/export-shopify-products-csv.html" />
+    <meta property="og:image" content="https://ferrazmichel.github.io/shoppulse-docs/assets/screenshot-3-catalog-csv.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Export a Shopify Store's Products to CSV Without Admin Access — ShopPulse" />
+    <meta name="twitter:description" content="Export any Shopify store's public product catalog to CSV or JSON without admin access, using the public /products.json feed — manual steps, limits, and a 1-click exporter." />
+    <meta name="twitter:image" content="https://ferrazmichel.github.io/shoppulse-docs/assets/screenshot-3-catalog-csv.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I export a Shopify store's products without admin access?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, for the public catalog. Every storefront exposes /products.json with titles, prices, variants, images and tags. ShopPulse reads that feed and exports it to CSV or JSON in one click; the free version includes a 25-row CSV preview and Pro unlocks unlimited exports."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the export include inventory quantities or sales data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Variants expose only an available true/false flag. Stock counts, orders and revenue are admin-only and never appear in the public feed or in a ShopPulse export."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I export a store with more than 250 products?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The feed returns at most 250 products per request, so you paginate with the page parameter until an empty page comes back, then merge and flatten the variants. ShopPulse handles the pagination and flattening automatically."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does ShopPulse Pro cost for unlimited exports?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pro is US$15/month or US$120/year, with a 14-day refund policy. It includes unlimited CSV and JSON catalog exports and Markdown audit briefs; store, pixel and app audits stay free and unlimited."
+      }
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ShopPulse",
+      "item": "https://ferrazmichel.github.io/shoppulse-docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Export a Shopify Store's Products to CSV Without Admin Access",
+      "item": "https://ferrazmichel.github.io/shoppulse-docs/export-shopify-products-csv.html"
+    }
+  ]
+}
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1120;
+        --bg-elevated: #0f172a;
+        --card: #1e293b;
+        --card-soft: #162033;
+        --border: #334155;
+        --text: #f8fafc;
+        --text-soft: #cbd5e1;
+        --muted: #94a3b8;
+        --accent: #10b981;
+        --accent-bright: #34d399;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      a { color: var(--accent-bright); }
+      .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+      /* Top Navigation */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(11, 17, 32, 0.9);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 1.05rem;
+      }
+      .brand img { width: 28px; height: 28px; border-radius: 6px; }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        color: var(--text-soft);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 500;
+      }
+      .nav-links a:hover { color: var(--accent-bright); }
+      .nav-cta {
+        background: var(--accent);
+        color: #022c22 !important;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-weight: 700 !important;
+      }
+      .nav-cta:hover { background: var(--accent-bright); }
+
+      /* Hero */
+      .hero { padding: 56px 0 40px; }
+      .badge {
+        display: inline-block;
+        background: #064e3b;
+        color: #6ee7b7;
+        padding: 5px 13px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4vw, 2.75rem);
+        margin: 16px 0 12px;
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+      }
+      p.lead {
+        color: var(--text-soft);
+        font-size: 1.12rem;
+        max-width: 720px;
+        margin: 0 0 24px;
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .cta-btn {
+        display: inline-block;
+        background: var(--accent);
+        color: #022c22;
+        font-weight: 700;
+        padding: 12px 22px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 0.98rem;
+      }
+      .cta-btn:hover { background: var(--accent-bright); }
+      .cta-secondary {
+        display: inline-block;
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--border);
+        font-weight: 600;
+        padding: 12px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 0.98rem;
+      }
+      .cta-secondary:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
+      .trust-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .pill {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        color: var(--text-soft);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+      }
+
+      /* Sections */
+      section { padding: 34px 0; }
+      h2.section-title {
+        font-size: 1.55rem;
+        margin: 0 0 8px;
+        letter-spacing: -0.01em;
+      }
+      p.section-sub {
+        color: var(--muted);
+        margin: 0 0 22px;
+        max-width: 700px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 16px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .card h3 {
+        font-size: 1.05rem;
+        margin: 0 0 8px;
+        color: var(--accent-bright);
+      }
+      .card p, .card li { color: var(--text-soft); font-size: 0.94rem; }
+      ul { padding-left: 18px; margin: 10px 0 0; }
+
+      /* Screenshots */
+      .shot-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .shot-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-bottom: 1px solid var(--border);
+      }
+      .shot-meta { padding: 14px 16px; }
+      .shot-meta h3 {
+        margin: 0 0 4px;
+        font-size: 1rem;
+        color: var(--text);
+      }
+      .shot-meta p {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      /* Steps */
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: #064e3b;
+        color: #6ee7b7;
+        font-weight: 700;
+        font-size: 0.88rem;
+        margin-bottom: 10px;
+      }
+
+      /* Pricing */
+      .pricing-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .pricing-card.featured {
+        border-color: var(--accent);
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(30, 41, 59, 1));
+      }
+      .plan-badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #022c22;
+        background: var(--accent-bright);
+        padding: 2px 8px;
+        border-radius: 999px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      .price-tag {
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: var(--accent-bright);
+        margin: 8px 0 4px;
+      }
+      .sub-price { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+      .pricing-cta {
+        display: block;
+        text-align: center;
+        margin-top: 18px;
+        padding: 11px 16px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+      .pricing-cta.primary { background: var(--accent); color: #022c22; }
+      .pricing-cta.primary:hover { background: var(--accent-bright); }
+      .pricing-cta.muted { background: #334155; color: var(--text); }
+      .pricing-cta.muted:hover { background: #475569; }
+      .billing-note {
+        margin-top: 16px;
+        padding: 14px 16px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text-soft);
+        font-size: 0.9rem;
+      }
+
+      /* FAQ */
+      .faq-list {
+        display: grid;
+        gap: 12px;
+      }
+      .faq-item {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+      }
+      .faq-item h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+        color: var(--text);
+      }
+      .faq-item p {
+        margin: 0;
+        color: var(--text-soft);
+        font-size: 0.93rem;
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 40px;
+        padding: 28px 0 44px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .footer-grid {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      .disclaimer {
+        margin-top: 14px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      code {
+        background: #0f172a;
+        border: 1px solid var(--border);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.88em;
+      }
+      @media (max-width: 680px) {
+        .nav-links a:not(.nav-cta) { display: none; }
+      }
+    
+      article.guide { max-width: 820px; margin: 0 auto; padding: 44px 0 8px; }
+      article.guide h2 { font-size: 1.4rem; margin: 34px 0 10px; letter-spacing: -0.01em; }
+      article.guide h3 { font-size: 1.08rem; margin: 22px 0 6px; color: var(--accent-bright); }
+      article.guide p, article.guide li { color: var(--text-soft); }
+      article.guide ol, article.guide ul { padding-left: 22px; }
+      article.guide li { margin: 6px 0; }
+      code { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font-size: 0.88em; color: #6ee7b7; word-break: break-all; }
+      table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.93rem; }
+      th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; color: var(--text-soft); }
+      th { background: var(--bg-elevated); color: var(--text); }
+      .callout { background: var(--card-soft); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 20px; margin: 22px 0; }
+      .callout p { margin: 0; }
+      .guide-img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; margin: 10px 0 4px; }
+      .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 12px 0; }
+      .faq-item h3 { margin-top: 0; }
+      .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0 8px; }
+      .related a { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; text-decoration: none; color: var(--text); font-weight: 600; }
+      .related a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.9rem; margin-top: 4px; }
+      .related a:hover { border-color: var(--accent-bright); }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap nav">
+        <a class="brand" href="./">
+          <img src="./assets/icon128.png" alt="ShopPulse icon" />
+          <span>ShopPulse</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./shopify-pixel-checker.html">Pixel Checker</a>
+          <a href="./shopify-app-detector.html">App Detector</a>
+          <a href="./shopify-store-inspector.html">Store Inspector</a>
+          <a href="./#pricing">Pricing</a>
+          <a class="nav-cta" href="https://chromewebstore.google.com/detail/shoppulse-shopify-pixel-a/nbmgmembajfhfnebbedfddjdoeimknad" target="_blank" rel="noopener noreferrer">Install Free</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="guide">
+        <span class="badge">Guide • Catalog Export</span>
+        <h1>How to export a Shopify store's product catalog to CSV without admin access</h1>
+        <p class="lead">Shopify publishes every storefront's catalog at /products.json. Here is how to turn that public feed into a clean CSV — pagination, variant flattening and limitations included — and how to skip the manual work entirely.</p>
+        <div class="hero-actions">
+          <a class="cta-btn" href="https://chromewebstore.google.com/detail/shoppulse-shopify-pixel-a/nbmgmembajfhfnebbedfddjdoeimknad" target="_blank" rel="noopener noreferrer">Install Free on Chrome Web Store</a>
+          <a class="cta-secondary" href="./">See everything ShopPulse inspects</a>
+        </div>
+        <img class="guide-img" src="./assets/screenshot-3-catalog-csv.png" alt="ShopPulse catalog tab with product totals, pricing statistics and CSV export for a Shopify store" loading="lazy" />
+
+        <h2>Yes — the catalog is public by design</h2>
+        <p>
+          Every Shopify storefront publishes its product catalog as JSON at
+          <code>https://STORE-DOMAIN/products.json</code>. This is not a leak or a hack: Shopify themes
+          and apps use these public endpoints to render product listings, and the data is limited to
+          what any visitor can already see — titles, descriptions, prices, variants, images and tags.
+          No admin login, API key or store permission is involved, which makes it the standard way to
+          benchmark a competitor's assortment and pricing, or to audit your own catalog from the
+          outside.
+        </p>
+        <h2>The manual way: /products.json plus a spreadsheet</h2>
+        <ol>
+          <li>Open <code>https://STORE-DOMAIN/products.json?limit=250</code> in your browser. The <code>limit</code> parameter caps each response at 250 products.</li>
+          <li>If the store has more than 250 products, paginate with <code>&amp;page=2</code>, <code>&amp;page=3</code> and so on until a page returns an empty list.</li>
+          <li>Save each response and convert the JSON to CSV — one row per product, or one row per variant if you need SKUs and variant prices. Most spreadsheet tools and free JSON-to-CSV converters can do this, but nested variant arrays usually need flattening first.</li>
+          <li>Merge the pages, deduplicate, and clean up HTML tags in the description field before analysis.</li>
+        </ol>
+        <p>
+          Each product object includes fields such as <code>title</code>, <code>handle</code>,
+          <code>vendor</code>, <code>product_type</code>, <code>tags</code>, <code>images</code> and a
+          <code>variants</code> array with per-variant <code>price</code>, <code>compare_at_price</code>,
+          <code>sku</code> and <code>available</code> flags. That is enough to compute price ranges,
+          discount depth, assortment size by category and variant counts per product.
+        </p>
+        <h2>Limitations to know about</h2>
+        <ul>
+          <li><strong>Published products only:</strong> draft and archived products never appear, and products hidden from the online store channel are excluded.</li>
+          <li><strong>No inventory quantities:</strong> variants expose an <code>available</code> true/false flag, not stock counts. Exact inventory is admin-only data.</li>
+          <li><strong>No sales data:</strong> the feed says nothing about units sold, revenue or traffic.</li>
+          <li><strong>Some stores restrict it:</strong> password-protected stores return nothing, and a small number of stores block or alter the endpoint with apps or custom setups.</li>
+          <li><strong>Be a good citizen:</strong> fetch the feed at a human pace for research. Hammering a store with automated requests can get your IP rate-limited and is against the spirit of a public endpoint.</li>
+        </ul>
+        <h2>The 1-click way with ShopPulse</h2>
+        <p>
+          <a href="./">ShopPulse</a> reads the same public feed and does the pagination, flattening and
+          cleanup for you. Open the store, click the extension icon, and the catalog tab shows product
+          and variant totals plus minimum, maximum, average and median prices. The free version
+          includes a 25-row CSV export preview so you can check the format; Pro (US$15/month or
+          US$120/year) unlocks unlimited CSV exports with all variants, full structured JSON export,
+          and a Markdown audit brief that combines the catalog with the store's
+          <a href="./shopify-pixel-checker.html">pixels</a>, <a href="./shopify-app-detector.html">apps</a>
+          and <a href="./shopify-store-inspector.html">theme/Plus signals</a>.
+        </p>
+        <p>
+          Everything runs locally in Chrome on the tab you clicked — no account for the free version,
+          no admin credentials ever, and no customer data involved, because the export contains only
+          the public catalog described above.
+        </p>
+        <div class="callout">
+          <p><strong>Tip:</strong> compare <code>price</code> against <code>compare_at_price</code> across the export. The share of variants on sale and the average discount depth is one of the fastest ways to tell whether a competitor runs permanent promotions or holds price.</p>
+        </div>
+
+        <h2>Frequently asked questions</h2>
+<div class="faq-item"><h3>Can I export a Shopify store's products without admin access?</h3><p>Yes, for the public catalog. Every storefront exposes /products.json with titles, prices, variants, images and tags. ShopPulse reads that feed and exports it to CSV or JSON in one click; the free version includes a 25-row CSV preview and Pro unlocks unlimited exports.</p></div><div class="faq-item"><h3>Does the export include inventory quantities or sales data?</h3><p>No. Variants expose only an available true/false flag. Stock counts, orders and revenue are admin-only and never appear in the public feed or in a ShopPulse export.</p></div><div class="faq-item"><h3>How do I export a store with more than 250 products?</h3><p>The feed returns at most 250 products per request, so you paginate with the page parameter until an empty page comes back, then merge and flatten the variants. ShopPulse handles the pagination and flattening automatically.</p></div><div class="faq-item"><h3>What does ShopPulse Pro cost for unlimited exports?</h3><p>Pro is US$15/month or US$120/year, with a 14-day refund policy. It includes unlimited CSV and JSON catalog exports and Markdown audit briefs; store, pixel and app audits stay free and unlimited.</p></div>
+        <h2>Related guides</h2><div class="related"><a href="./shopify-pixel-checker.html">Shopify Pixel Checker<span>Which pixels is a store running, and what are their public IDs?</span></a><a href="./shopify-app-detector.html">Shopify App Detector<span>See which apps power a storefront, from reviews to subscriptions.</span></a><a href="./shopify-store-inspector.html">Shopify Store Inspector<span>Theme, Plus signals, domain and catalog stats in one audit.</span></a></div>
+      </article>
+      <footer>
+        <div class="footer-grid">
+          <div>
+            <strong>ShopPulse</strong> &bull; Operated by Michel Ferraz<br />
+            Support: <a href="mailto:ferrazmichel@gmail.com">ferrazmichel@gmail.com</a> (24–48h response)
+          </div>
+          <div class="footer-links">
+            <a href="./">Home</a>
+            <a href="./shopify-pixel-checker.html">Pixel Checker</a>
+            <a href="./shopify-app-detector.html">App Detector</a>
+            <a href="./shopify-store-inspector.html">Store Inspector</a>
+            <a href="./export-shopify-products-csv.html">Export Products to CSV</a>
+            <a href="./terms.html">Terms of Service</a>
+            <a href="./privacy.html">Privacy Policy</a>
+            <a href="./refund.html">Refund &amp; Cancellation Policy</a>
+            <a href="https://chromewebstore.google.com/detail/shoppulse-shopify-pixel-a/nbmgmembajfhfnebbedfddjdoeimknad" target="_blank" rel="noopener noreferrer">Chrome Web Store</a>
+          </div>
+        </div>
+        <p class="disclaimer">
+          Disclaimer: ShopPulse is an independent browser utility and is not affiliated with, endorsed by, or sponsored by Shopify Inc. All third-party product names and trademarks remain the property of their respective owners.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
