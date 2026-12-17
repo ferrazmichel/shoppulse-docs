@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ferrazmichel.github.io/shoppulse-docs/sitemap.xml
+Sitemap: https://tryshoppulse.com/sitemap.xml
